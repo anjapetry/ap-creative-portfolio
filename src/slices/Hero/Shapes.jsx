@@ -32,79 +32,92 @@ export default function Shapes() {
     );
 }
 
+const GEOMETRIES_CONFIG = [
+    {
+        position: [0, 0, 0],
+        r: 0.3,
+        geometryType: "icosahedron",
+        args: [3],
+    },
+    {
+        position: [1.3, -0.75, 4],
+        r: 0.6,
+        geometryType: "torusKnot",
+        args: [1, 0.4, 64, 8],
+    },
+    {
+        position: [-1.4, 2, -4],
+        r: 0.6,
+        geometryType: "dodecahedron",
+        args: [1.5],
+    },
+    {
+        position: [-2, 0.4, 2],
+        r: 0.3,
+        geometryType: "sphere",
+        args: [1.5, 32, 16],
+    },
+    {
+        position: [-0.8, -0.75, 5],
+        r: 0.5,
+        geometryType: "torus",
+        args: [0.6, 0.25, 16, 32],
+    },
+    {
+        position: [1.6, 1.6, -4],
+        r: 0.7,
+        geometryType: "octahedron",
+        args: [1.5],
+    },
+];
+
+const MATERIAL_CONFIGS = [
+    { type: "normal" },
+    { type: "standard", color: 0x2ecc71, roughness: 0 },
+    { type: "standard", color: 0xf1c40f, roughness: 0.4 },
+    { type: "standard", color: 0xe74c3c, roughness: 0.1 },
+    { type: "standard", color: 0xff7f50, roughness: 0.1, metalness: 0.2 },
+    { type: "standard", color: 0x8e44ad, roughness: 0.1 },
+    { type: "standard", color: 0x1abc9c, roughness: 0.1 },
+    { type: "standard", roughness: 0, metalness: 0.5, color: 0x2980b9 },
+    { type: "standard", color: 0x2c3e50, roughness: 0.1, metalness: 0.5 },
+];
+
+function createGeometry(type, args) {
+    switch (type) {
+        case "icosahedron":
+            return new THREE.IcosahedronGeometry(...args);
+        case "torusKnot":
+            return new THREE.TorusKnotGeometry(...args);
+        case "dodecahedron":
+            return new THREE.DodecahedronGeometry(...args);
+        case "sphere":
+            return new THREE.SphereGeometry(...args);
+        case "torus":
+            return new THREE.TorusGeometry(...args);
+        case "octahedron":
+            return new THREE.OctahedronGeometry(...args);
+        default:
+            return new THREE.IcosahedronGeometry(3);
+    }
+}
+
+function createMaterial(config) {
+    if (config.type === "normal") {
+        return new THREE.MeshNormalMaterial();
+    }
+    return new THREE.MeshStandardMaterial(config);
+}
+
 function Geometries() {
-    const geometries = [
-        {
-            position: [0, 0, 0],
-            r: 0.3,
-            geometry: new THREE.IcosahedronGeometry(3), // Gem
-        },
-        {
-            position: [1.3, -0.75, 4],
-            r: 0.6,
-            geometry: new THREE.TorusKnotGeometry(1, 0.4, 64, 8), // Knot
-        },
-        {
-            position: [-1.4, 2, -4],
-            r: 0.6,
-            geometry: new THREE.DodecahedronGeometry(1.5), // Soccer ball
-        },
-        {
-            position: [-2, 0.4, 2],
-            r: 0.3,
-            geometry: new THREE.SphereGeometry(1.5, 32, 16), // Sphere
-        },
-        {
-            position: [-0.8, -0.75, 5],
-            r: 0.5,
-            geometry: new THREE.TorusGeometry(0.6, 0.25, 16, 32), // Donut
-        },
-        {
-            position: [1.6, 1.6, -4],
-            r: 0.7,
-            geometry: new THREE.OctahedronGeometry(1.5), // Diamond
-        },
-    ];
-
-    const soundEffects = [
-        new Audio("/sounds/knock1.ogg"),
-        new Audio("/sounds/knock2.ogg"),
-        new Audio("/sounds/knock3.ogg"),
-        new Audio("/sounds/knock4.ogg"),
-        new Audio("/sounds/knock5.ogg"),
-    ];
-
-    const materials = [
-        new THREE.MeshNormalMaterial(),
-        new THREE.MeshStandardMaterial({ color: 0x2ecc71, roughness: 0 }),
-        new THREE.MeshStandardMaterial({ color: 0xf1c40f, roughness: 0.4 }),
-        new THREE.MeshStandardMaterial({ color: 0xe74c3c, roughness: 0.1 }),
-        new THREE.MeshStandardMaterial({
-            color: 0xff7f50,
-            roughness: 0.1,
-            metalness: 0.2,
-        }),
-        new THREE.MeshStandardMaterial({ color: 0x8e44ad, roughness: 0.1 }),
-        new THREE.MeshStandardMaterial({ color: 0x1abc9c, roughness: 0.1 }),
-        new THREE.MeshStandardMaterial({
-            roughness: 0,
-            metalness: 0.5,
-            color: 0x2980b9,
-        }),
-        new THREE.MeshStandardMaterial({
-            color: 0x2c3e50,
-            roughness: 0.1,
-            metalness: 0.5,
-        }),
-    ];
-
-    return geometries.map(({ position, r, geometry }) => (
+    return GEOMETRIES_CONFIG.map(({ position, r, geometryType, args }, index) => (
         <Geometry
-            key={JSON.stringify(position)} // Unique key
+            key={index}
             position={position.map((p) => p * 2)}
-            geometry={geometry}
-            soundEffects={soundEffects}
-            materials={materials}
+            geometryType={geometryType}
+            geometryArgs={args}
+            materialConfigs={MATERIAL_CONFIGS}
+            soundPath="/sounds"
             r={r}
         />
     ));
