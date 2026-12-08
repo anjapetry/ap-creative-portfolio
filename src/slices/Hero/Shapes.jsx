@@ -106,7 +106,8 @@ function createMaterial(config) {
     if (config.type === "normal") {
         return new THREE.MeshNormalMaterial();
     }
-    return new THREE.MeshStandardMaterial(config);
+    const { type, ...materialProps } = config;
+    return new THREE.MeshStandardMaterial(materialProps);
 }
 
 function Geometries() {
@@ -133,19 +134,30 @@ function Geometry({
 }) {
     const meshRef = useRef();
     const [visible, setVisible] = useState(false);
-    const geometryRef = useRef(createGeometry(geometryType, geometryArgs));
-    const materialsRef = useRef(materialConfigs.map(createMaterial));
-    const soundEffectsRef = useRef([
-        new Audio(`${soundPath}/knock1.ogg`),
-        new Audio(`${soundPath}/knock2.ogg`),
-        new Audio(`${soundPath}/knock3.ogg`),
-        new Audio(`${soundPath}/knock4.ogg`),
-        new Audio(`${soundPath}/knock5.ogg`),
-    ]);
+    const geometryRef = useRef(null);
+    const materialsRef = useRef(null);
+    const soundEffectsRef = useRef(null);
+    const startingMaterialRef = useRef(null);
 
-    const startingMaterial = useRef(
-        gsap.utils.random(materialsRef.current)
-    ).current;
+    // Initialize Three.js objects safely
+    if (!geometryRef.current) {
+        geometryRef.current = createGeometry(geometryType, geometryArgs);
+    }
+    if (!materialsRef.current) {
+        materialsRef.current = materialConfigs.map(createMaterial);
+    }
+    if (!soundEffectsRef.current) {
+        soundEffectsRef.current = [
+            new Audio(`${soundPath}/knock1.ogg`),
+            new Audio(`${soundPath}/knock2.ogg`),
+            new Audio(`${soundPath}/knock3.ogg`),
+            new Audio(`${soundPath}/knock4.ogg`),
+            new Audio(`${soundPath}/knock5.ogg`),
+        ];
+    }
+    if (!startingMaterialRef.current) {
+        startingMaterialRef.current = gsap.utils.random(materialsRef.current);
+    }
 
     function getRandomMaterial() {
         return gsap.utils.random(materialsRef.current);
@@ -179,22 +191,28 @@ function Geometry({
     useEffect(() => {
         let ctx = gsap.context(() => {
             setVisible(true);
-            gsap.from(meshRef.current.scale, {
-                x: 0,
-                y: 0,
-                z: 0,
-                duration: gsap.utils.random(0.8, 1.2),
-                ease: "elastic.out(1,0.3)",
-                delay: gsap.utils.random(0, 0.5),
-            });
+            if (meshRef.current) {
+                gsap.from(meshRef.current.scale, {
+                    x: 0,
+                    y: 0,
+                    z: 0,
+                    duration: gsap.utils.random(0.8, 1.2),
+                    ease: "elastic.out(1,0.3)",
+                    delay: gsap.utils.random(0, 0.5),
+                });
+            }
         });
         return () => ctx.revert();
     }, []);
 
     useEffect(() => {
         return () => {
-            geometryRef.current.dispose();
-            materialsRef.current.forEach((mat) => mat.dispose());
+            if (geometryRef.current) {
+                geometryRef.current.dispose();
+            }
+            if (materialsRef.current) {
+                materialsRef.current.forEach((mat) => mat.dispose());
+            }
         };
     }, []);
 
@@ -211,7 +229,7 @@ function Geometry({
                     onPointerOver={handlePointerOver}
                     onPointerOut={handlePointerOut}
                     visible={visible}
-                    material={startingMaterial}
+                    material={startingMaterialRef.current}
                 />
             </Float>
         </group>
