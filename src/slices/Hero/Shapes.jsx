@@ -123,20 +123,38 @@ function Geometries() {
     ));
 }
 
-function Geometry({ position, r, geometry, soundEffects, materials }) {
+function Geometry({
+    position,
+    r,
+    geometryType,
+    geometryArgs,
+    materialConfigs,
+    soundPath,
+}) {
     const meshRef = useRef();
     const [visible, setVisible] = useState(false);
+    const geometryRef = useRef(createGeometry(geometryType, geometryArgs));
+    const materialsRef = useRef(materialConfigs.map(createMaterial));
+    const soundEffectsRef = useRef([
+        new Audio(`${soundPath}/knock1.ogg`),
+        new Audio(`${soundPath}/knock2.ogg`),
+        new Audio(`${soundPath}/knock3.ogg`),
+        new Audio(`${soundPath}/knock4.ogg`),
+        new Audio(`${soundPath}/knock5.ogg`),
+    ]);
 
-    const startingMaterial = getRandomMaterial();
+    const startingMaterial = useRef(
+        gsap.utils.random(materialsRef.current)
+    ).current;
 
     function getRandomMaterial() {
-        return gsap.utils.random(materials);
+        return gsap.utils.random(materialsRef.current);
     }
 
     function handleClick(e) {
         const mesh = e.object;
 
-        gsap.utils.random(soundEffects).play();
+        gsap.utils.random(soundEffectsRef.current).play();
 
         gsap.to(mesh.rotation, {
             x: `+=${gsap.utils.random(0, 2)}`,
@@ -173,6 +191,13 @@ function Geometry({ position, r, geometry, soundEffects, materials }) {
         return () => ctx.revert();
     }, []);
 
+    useEffect(() => {
+        return () => {
+            geometryRef.current.dispose();
+            materialsRef.current.forEach((mat) => mat.dispose());
+        };
+    }, []);
+
     return (
         <group position={position} ref={meshRef}>
             <Float
@@ -181,13 +206,13 @@ function Geometry({ position, r, geometry, soundEffects, materials }) {
                 floatIntensity={5 * r}
             >
                 <mesh
-                    geometry={geometry}
+                    geometry={geometryRef.current}
                     onClick={handleClick}
                     onPointerOver={handlePointerOver}
                     onPointerOut={handlePointerOut}
                     visible={visible}
                     material={startingMaterial}
-                ></mesh>
+                />
             </Float>
         </group>
     );
